@@ -15,7 +15,8 @@ struct BoardTests {
 
     board.update(position: .complex)
     #expect(board.position == .complex)
-    #expect(board.state == .active)
+    // black is to move and in check from the knight on g7
+    #expect(board.state == .check(color: .black))
 
     board.update(position: .test)
     board.update(position: .test)
@@ -24,6 +25,38 @@ struct BoardTests {
     #expect(board.state == .draw(reason: .repetition))
 
     board.update(position: .test, resetPositionCounts: true)
+    // white is to move and in check from the bishop on f4
+    #expect(board.state == .check(color: .white))
+  }
+
+  @Test func initialStateIsEvaluatedForSideToMove() {
+    // white to move with legal moves, black (not to move) has none
+    let notStalemated = Board(position: .init(fen: "7k/8/6Q1/8/8/8/8/K7 w - - 0 1")!)
+    #expect(notStalemated.state == .active)
+
+    // white to move and in check
+    let check = Board(position: .init(fen: "4k3/8/8/8/8/8/4r3/4K3 w - - 0 1")!)
+    #expect(check.state == .check(color: .white))
+
+    // white to move and checkmated
+    let checkmate = Board(position: .init(fen: "7k/8/8/8/8/8/5PPP/r5K1 w - - 0 1")!)
+    #expect(checkmate.state == .checkmate(color: .white))
+
+    // black to move and stalemated
+    let stalemate = Board(position: .init(fen: "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1")!)
+    #expect(stalemate.state == .draw(reason: .stalemate))
+  }
+
+  @Test func updatePositionStateIsEvaluatedForSideToMove() {
+    var board = Board()
+
+    board.update(position: .init(fen: "7k/8/8/8/8/8/5PPP/r5K1 w - - 0 1")!)
+    #expect(board.state == .checkmate(color: .white))
+
+    board.update(position: .init(fen: "4k3/8/8/8/8/8/4r3/4K3 w - - 0 1")!)
+    #expect(board.state == .check(color: .white))
+
+    board.update(position: .init(fen: "7k/8/6Q1/8/8/8/8/K7 w - - 0 1")!)
     #expect(board.state == .active)
   }
 
@@ -151,7 +184,7 @@ struct BoardTests {
     #expect(board3.state == .draw(reason: .insufficientMaterial))
 
     // before and after king takes Queen
-    let fen4 = "k7/1Q6/8/8/8/8/8/K7 w - - 0 1"
+    let fen4 = "k7/1Q6/8/8/8/8/8/K7 b - - 0 1"
     var board4 = Board(position: .init(fen: fen4)!)
 
     #expect(!board4.position.hasInsufficientMaterial)

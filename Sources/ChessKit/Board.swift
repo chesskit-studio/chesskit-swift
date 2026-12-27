@@ -258,8 +258,14 @@ public struct Board: Sendable {
   /// - parameter move: Set this if updating the state after
   /// a move has been made so the appropriate piece color can
   /// be used for check determination.
+  ///
+  /// If no `move` is provided, the state is determined for the
+  /// side to move in the current ``position``.
   private mutating func updateState(after move: Move? = nil) {
-    let moveColor = move?.piece.color ?? position.sideToMove
+    // `checkState(for:)` evaluates the opponent of the provided color.
+    // After a move this is the side to move, so without a move
+    // the "mover" is the side that is *not* to move.
+    let moveColor = move?.piece.color ?? position.sideToMove.opposite
 
     // pawn promotion
     if let move {
