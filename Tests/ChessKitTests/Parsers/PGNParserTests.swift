@@ -123,6 +123,21 @@ struct PGNParserTests {
     #expect(g2.moves[.init(number: 2, color: .black)]?.san == "Nc6")
   }
 
+  @Test func disambiguatedCaptureParsing() throws {
+    // both white rooks can take on f6 with 29. R7xf6
+    let game = try PGNParser.parse(
+      game: """
+        1. d4 d5 2. c4 Nf6 3. Nc3 e6 4. Bg5 Be7 5. f3 O-O 6. e4 dxe4 7. fxe4 Nc6 8. Nf3 a6 9. Be2 h6 10. Bh4 Nh7
+        11. Bxe7 Qxe7 12. O-O Rd8 13. d5 exd5 14. cxd5 Bg4 15. Qe1 Bxf3 16. Bxf3 Nd4 17. Qd2 Nxf3+ 18. Rxf3 Ng5
+        19. Rf4 Qe5 20. Raf1 c6 21. h4 Ne6 22. Rxf7 cxd5 23. exd5 Nc5 24. R1f5 Qg3 25. b4 Nd7 26. h5 Ne5
+        27. Ne4 Qg4 28. Nf6+ gxf6 29. R7xf6 Nc4 30. Qxh6 Qg7 31. Rg6 Rd7 32. Rxg7+ Rxg7 33. Rg5 Rxg5
+        34. Qxg5+ Kf7 35. Qf4+ Ke7 36. Qxc4 Kd6 37. Qc5+ Ke5 38. h6 Rd8 39. h7 1-0
+        """
+    )
+
+    #expect(game.positions[game.moves.endIndex]?.fen == "3r4/1p5P/p7/2QPk3/1P6/8/P5P1/6K1 b - - 0 39")
+  }
+
   @Test func variationParsing() throws {
     let game = try PGNParser.parse(game: "1. e4 e5 (1... c6)")
 
