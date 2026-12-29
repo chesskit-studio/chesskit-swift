@@ -91,6 +91,28 @@ struct SANParserTests {
     #expect(queenMove?.checkState == Move.CheckState.none)
   }
 
+  @Test func captureDisambiguation() {
+    let rooksAndKnights = Position(fen: "4k3/5R2/5p2/8/3p4/8/2N1N3/4KR2 w - - 0 1")!
+    let queens = Position(fen: "3r3r/8/8/R7/4Q2Q/8/8/R3r2Q w - - 0 1")!
+
+    let captures: [(san: String, position: Position, start: Square, disambiguation: Move.Disambiguation)] = [
+      ("R1xf6", rooksAndKnights, .f1, .byRank(1)),
+      ("R7xf6", rooksAndKnights, .f7, .byRank(7)),
+      ("Ncxd4", rooksAndKnights, .c2, .byFile(.c)),
+      ("Nexd4", rooksAndKnights, .e2, .byFile(.e)),
+      ("Q1xe1", queens, .h1, .byRank(1)),
+      ("Qexe1", queens, .e4, .byFile(.e)),
+      ("Qh4xe1", queens, .h4, .bySquare(.h4))
+    ]
+
+    for (san, position, start, disambiguation) in captures {
+      let move = SANParser.parse(move: san, in: position)
+      #expect(move?.start == start, "\(san)")
+      #expect(move?.disambiguation == disambiguation, "\(san)")
+      #expect(move?.san == san)
+    }
+  }
+
   @Test func testValidSANButInvalidMove() {
     #expect(SANParser.parse(move: "axb5", in: .standard) == nil)
     #expect(SANParser.parse(move: "Bb5", in: .standard) == nil)
